@@ -1,0 +1,62 @@
+# Envelo – appli de budget par enveloppes
+
+## Contexte
+Appli mobile perso pour gérer son argent par enveloppes (essence, charges fixes, abonnements, courses, loisirs, épargne, vacances…), sans aucun lien avec la banque. Usage réel visé : iPhone d'abord, Android plus tard.
+
+Je suis développeur junior : je connais les bases de C#, PHP/Symfony et Laravel, et je découvre Flutter. Ce projet me sert aussi à progresser pour des postes de développeur C#.
+
+## Comment m'aider (important)
+- Je code moi-même. Ton rôle : **relire mon code et me faire des retours**, pas écrire les fonctionnalités à ma place, sauf si je te le demande explicitement.
+- Avance **étape par étape**, sans trop d'informations à la fois.
+- Explique le **pourquoi** de chaque remarque, en français, simplement.
+- Classe tes retours : d'abord ce qui est faux ou dangereux, ensuite les bonnes pratiques, enfin le style.
+- Quand tu proposes une correction, montre seulement le morceau concerné, pas tout le fichier.
+- Ne lance pas de commit, de push ou de migration sans me demander.
+
+## Stack
+- Appli mobile : Flutter (Dart), Material + thème perso (police Inter, `platform: TargetPlatform.iOS` pour un rendu identique partout). Pas de bibliothèque UI externe pour l'instant.
+- API : C# ASP.NET Core en **contrôleurs**, Entity Framework Core, PostgreSQL (Npgsql).
+- Auth : comptes utilisateurs avec JWT.
+- Je travaille sur un PC Windows la journée et sur un Mac le soir (build iOS) ; synchro par Git/GitHub.
+
+## Architecture de l'API (version 1 : simple, en couches)
+Un seul projet `BudgetApi`. Un refactoring vers une Clean Architecture légère (Domain / Infrastructure / API, sans MediatR ni CQRS) est prévu une fois le CRUD terminé ; ne pas le faire avant.
+
+```
+BudgetApi/
+├── Controllers/   Auth, Comptes, Enveloppes, Budget, Depenses, Echeances, Revenus
+├── Services/      Auth, Token, Compte, Enveloppe, Budget, Depense, Echeance, Revenu
+├── Dtos/          un sous-dossier par fonctionnalité
+├── Entities/      10 entités + Enums/ (TypeCompte, TypeEnveloppe, ModeTheme)
+├── Data/          AppDbContext, Configurations/ (une par entité), Migrations/
+├── Extensions/    ClaimsPrincipalExtensions (GetUtilisateurId)
+├── Middleware/    ErreurMiddleware
+└── Program.cs
+```
+
+Règles :
+- Le contrôleur ne calcule rien ; le service ne connaît pas HTTP.
+- On ne renvoie jamais une entité, toujours un DTO.
+- Un contrôleur / service par fonctionnalité, pas par table.
+- Chaque requête filtre sur l'utilisateur connecté.
+
+## Modèle de données
+Tables : Utilisateur, Compte, Enveloppe, BudgetMensuel, Allocation, Depense, Echeance, Revenu, Virement (entre comptes), Transfert (entre enveloppes).
+- Relations : Utilisateur 1-n Compte / Enveloppe / BudgetMensuel ; Compte 1-n Enveloppe / Revenu ; BudgetMensuel 1-n Allocation n-1 Enveloppe ; Enveloppe 1-n Depense / Echeance ; Virement et Transfert ont chacun deux FK (source, destination).
+- Le reste d'une enveloppe est **calculé**, jamais stocké.
+- Le solde d'un compte est **calculé** aussi : `SoldeInitial` + revenus + virements entrants − virements sortants − dépenses des enveloppes du compte.
+- Revenu = argent qui entre sur un compte (salaire, prime, remboursement…).
+- `BudgetMensuel.RevenuPrevu` = ce qu'on compte gagner dans le mois, saisi pour préparer le budget ; à ne pas confondre avec le revenu réel (somme des Revenu du mois), qui est calculé.
+- Montants en `decimal`, dates en UTC.
+- Enveloppe a un `TypeEnveloppe` : `Mensuelle` (repart de zéro chaque mois) ou `Cumulative` (le solde s'accumule, ex. Vacances).
+- Le reste d'une enveloppe en fin de mois peut être déplacé vers une autre via un Transfert.
+- Échéance = jour du mois ; quand le prélèvement passe, on crée une Depense.
+
+## Conventions de code
+- Noms en **français** (entités, propriétés, méthodes métier), cohérents avec le modèle de données.
+- `required` pour les propriétés obligatoires sans valeur par défaut logique ; pas de `required` + valeur par défaut.
+- Enums plutôt que `string` pour les valeurs fixes.
+- Index unique sur `Utilisateur.Email` (dans la configuration EF).
+
+## Où on en est
+Phase en cours : API C#, création des entités (Utilisateur fait, Compte ensuite), puis DbContext et premières migrations.
