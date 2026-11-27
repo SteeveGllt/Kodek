@@ -1,6 +1,3 @@
 @kodekback_HostAddress = http://localhost:5234
 
-GET {{kodekback_HostAddress}}/weatherforecast/
-Accept: application/json
-
 ###

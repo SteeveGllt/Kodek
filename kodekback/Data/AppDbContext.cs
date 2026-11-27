@@ -1,12 +1,11 @@
 using kodekback.Entities;
+using kodekback.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace kodekback.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options){}
-
     public DbSet<Allocation> Allocations => Set<Allocation>();
     public DbSet<BudgetMensuel> BudgetsMensuels => Set<BudgetMensuel>();
     public DbSet<Compte> Comptes => Set<Compte>();
@@ -21,5 +20,14 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<TypeCompte>().HaveConversion<string>();
+        configurationBuilder.Properties<TypeEnveloppe>().HaveConversion<string>();
+        configurationBuilder.Properties<ModeTheme>().HaveConversion<string>();
+
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
     }
 }

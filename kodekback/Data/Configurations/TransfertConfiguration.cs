@@ -17,5 +17,11 @@ public class TransfertConfiguration : IEntityTypeConfiguration<Transfert>
                 .WithMany(e => e.TransfertsEntrants)
                 .HasForeignKey(t => t.EnveloppeDestinationId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Transfert_Montant", "\"Montant\" > 0");
+            t.HasCheckConstraint("CK_Transfert_Enveloppes", "\"EnveloppeSourceId\" <> \"EnveloppeDestinationId\"");
+        });
     }
 }

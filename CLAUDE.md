@@ -42,12 +42,14 @@ Règles :
 
 ## Modèle de données
 Tables : Utilisateur, Compte, Enveloppe, BudgetMensuel, Allocation, Depense, Echeance, Revenu, Virement (entre comptes), Transfert (entre enveloppes).
-- Relations : Utilisateur 1-n Compte / Enveloppe / BudgetMensuel ; Compte 1-n Enveloppe / Revenu ; BudgetMensuel 1-n Allocation n-1 Enveloppe ; Enveloppe 1-n Depense / Echeance ; Virement et Transfert ont chacun deux FK (source, destination).
+- Relations : Utilisateur 1-n Compte / BudgetMensuel ; Compte 1-n Enveloppe / Revenu ; BudgetMensuel 1-n Allocation n-1 Enveloppe ; Enveloppe 1-n Depense / Echeance ; Virement et Transfert ont chacun deux FK (source, destination).
 - Le reste d'une enveloppe est **calculé**, jamais stocké.
 - Le solde d'un compte est **calculé** aussi : `SoldeInitial` + revenus + virements entrants − virements sortants − dépenses des enveloppes du compte.
 - Revenu = argent qui entre sur un compte (salaire, prime, remboursement…).
 - `BudgetMensuel.RevenuPrevu` = ce qu'on compte gagner dans le mois, saisi pour préparer le budget ; à ne pas confondre avec le revenu réel (somme des Revenu du mois), qui est calculé.
-- Montants en `decimal`, dates en UTC.
+- Une Enveloppe n'a pas d'`UtilisateurId` : son propriétaire est celui de son Compte (filtrer via `e.Compte.UtilisateurId`, vérifier à la création que le compte appartient à l'utilisateur).
+- Montants en `decimal` (`numeric(18,2)` par convention EF), dates en UTC. Enums stockés en texte.
+- Règles protégées par des contraintes CHECK en base : montants > 0 (Allocation ≥ 0), Mois 1-12, JourDuMois 1-31, source ≠ destination pour Virement et Transfert.
 - Enveloppe a un `TypeEnveloppe` : `Mensuelle` (repart de zéro chaque mois) ou `Cumulative` (le solde s'accumule, ex. Vacances).
 - Le reste d'une enveloppe en fin de mois peut être déplacé vers une autre via un Transfert.
 - Échéance = jour du mois ; quand le prélèvement passe, on crée une Depense.
@@ -59,4 +61,7 @@ Tables : Utilisateur, Compte, Enveloppe, BudgetMensuel, Allocation, Depense, Ech
 - Index unique sur `Utilisateur.Email` (dans la configuration EF).
 
 ## Où on en est
-Phase en cours : API C#, création des entités (Utilisateur fait, Compte ensuite), puis DbContext et premières migrations.
+Le projet API s'appelle `kodekback` (et non `BudgetApi`). PostgreSQL tourne via Laragon sur Windows ; chaîne de connexion dans les User Secrets.
+
+Fait : 10 entités, configurations EF, AppDbContext, migration `InitialMigration` appliquée.
+Prochaine étape : authentification (AuthService, TokenService, JWT, DTOs d'inscription / connexion).

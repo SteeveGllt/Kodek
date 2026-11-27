@@ -17,5 +17,11 @@ public class VirementConfiguration : IEntityTypeConfiguration<Virement>
                 .WithMany(c => c.VirementsEntrants)
                 .HasForeignKey(v => v.CompteDestinationId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+        builder.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Virement_Montant", "\"Montant\" > 0");
+                t.HasCheckConstraint("CK_Virement_Comptes", "\"CompteSourceId\" <> \"CompteDestinationId\"");
+            });
     }
 }
