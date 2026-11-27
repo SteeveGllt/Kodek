@@ -1,0 +1,17 @@
+# Build .NET (généré par dotnet build)
+bin/
+obj/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Systèmes
+.DS_Store
+Thumbs.db
+
+# Secrets locaux
+*.env
+appsettings.*.local.json
