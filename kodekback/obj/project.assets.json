@@ -88,11 +88,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\dev\\Kodek\\Kodek.csproj",
-      "projectName": "Kodek",
-      "projectPath": "D:\\dev\\Kodek\\Kodek.csproj",
+      "projectUniqueName": "D:\\dev\\Kodek\\kodekback\\kodekback.csproj",
+      "projectName": "kodekback",
+      "projectPath": "D:\\dev\\Kodek\\kodekback\\kodekback.csproj",
       "packagesPath": "C:\\Users\\sguillot\\.nuget\\packages\\",
-      "outputPath": "D:\\dev\\Kodek\\obj\\",
+      "outputPath": "D:\\dev\\Kodek\\kodekback\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\sguillot\\AppData\\Roaming\\NuGet\\NuGet.Config"

@@ -1,6 +1,0 @@
-@Kodek_HostAddress = http://localhost:5012
-
-GET {{Kodek_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
