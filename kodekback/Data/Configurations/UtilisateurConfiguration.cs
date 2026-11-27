@@ -1,0 +1,14 @@
+using kodekback.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace kodekback.Data.Configurations;
+
+public class UtilisateurConfiguration : IEntityTypeConfiguration<Utilisateur>
+{
+    public void Configure(EntityTypeBuilder<Utilisateur> builder)
+    {
+        builder.HasIndex(u => u.Email).IsUnique();
+        builder.Property(u => u.Email).HasMaxLength(256);
+    }
+}
