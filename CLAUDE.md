@@ -63,5 +63,30 @@ Tables : Utilisateur, Compte, Enveloppe, BudgetMensuel, Allocation, Depense, Ech
 ## Où on en est
 Le projet API s'appelle `kodekback` (et non `BudgetApi`). PostgreSQL tourne via Laragon sur Windows ; chaîne de connexion dans les User Secrets.
 
-Fait : 10 entités, configurations EF, AppDbContext, migration `InitialMigration` appliquée.
-Prochaine étape : authentification (AuthService, TokenService, JWT, DTOs d'inscription / connexion).
+Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne sont pas dans Git).
+
+### Roadmap
+**Fait**
+- [x] 10 entités + enums, configurations EF (relations doubles, index uniques, contraintes CHECK), AppDbContext
+- [x] Migration `InitialMigration` appliquée
+- [x] `.gitignore`, bin/obj retirés du suivi, chaîne de connexion dans les User Secrets
+
+**À nettoyer avant l'auth**
+- [ ] Migration vide `InitalCreate` (appliquée en base, non commitée) : l'annuler ou la garder
+- [ ] `appsettings.Development.json` : retirer la chaîne de connexion factice `"..."` (les User Secrets suffisent)
+- [ ] Fixer les versions des packages EF (`10.*` → version précise)
+
+**API**
+1. [ ] Auth : DTOs inscription / connexion, hash du mot de passe, email en minuscules, TokenService (JWT, clé dans les User Secrets), AuthService, AuthController
+2. [ ] Socle : `GetUtilisateurId`, `[Authorize]`, ErreurMiddleware (409 sur doublon, 404, 400)
+3. [ ] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres)
+4. [ ] CRUD Enveloppes (vérifier que le compte appartient à l'utilisateur)
+5. [ ] Budget mensuel + allocations
+6. [ ] Dépenses et revenus
+7. [ ] Échéances (création des Depense quand le prélèvement passe)
+8. [ ] Virements et transferts
+9. [ ] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
+10. [ ] Refactoring Clean Architecture légère
+
+**Appli**
+11. [ ] Flutter : thème, connexion, écrans enveloppes / budget / dépenses

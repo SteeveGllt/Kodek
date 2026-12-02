@@ -1,3 +1,28 @@
 @kodekback_HostAddress = http://localhost:5234
 
+POST {{kodekback_HostAddress}}/api/auth/inscription
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "motDePasse": "motdepasse123",
+  "prenom": "Steeve"
+}
+POST {{kodekback_HostAddress}}/api/auth/inscription
+Content-Type: application/json
+
+{
+  "email": "test@mail.com",
+  "motDePasse": "motdepasse123",
+  "prenom": "Pedro"
+}
+POST {{kodekback_HostAddress}}/api/auth/inscription
+Content-Type: application/json
+
+{
+  "email": "testmail.com",
+  "motDePasse": "motdepasse123",
+  "prenom": "Steeve"
+}
 ###
+

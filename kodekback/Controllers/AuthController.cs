@@ -1,0 +1,24 @@
+using kodekback.Dtos.Auth;
+using kodekback.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace kodekback.Controllers;
+
+[ApiController]
+[Route("api/auth")]
+public class AuthController : ControllerBase
+{
+    private readonly IAuthService _authService;
+
+    public AuthController(IAuthService authService)
+    {
+        _authService = authService;
+    }
+
+    [HttpPost("inscription")]
+    public async Task<IActionResult> Inscription(InscriptionDto dto)
+    {
+        await _authService.InscrireAsync(dto);
+        return NoContent();
+    }
+}

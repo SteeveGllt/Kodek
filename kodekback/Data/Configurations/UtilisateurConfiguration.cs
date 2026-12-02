@@ -10,5 +10,6 @@ public class UtilisateurConfiguration : IEntityTypeConfiguration<Utilisateur>
     {
         builder.HasIndex(u => u.Email).IsUnique();
         builder.Property(u => u.Email).HasMaxLength(256);
+        builder.Property(u => u.Prenom).HasMaxLength(100);
     }
 }

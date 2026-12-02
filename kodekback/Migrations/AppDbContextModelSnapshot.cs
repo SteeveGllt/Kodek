@@ -47,7 +47,7 @@ namespace kodekback.Migrations
                     b.HasIndex("BudgetMensuelId", "EnveloppeId")
                         .IsUnique();
 
-                    b.ToTable("Allocations", t =>
+                    b.ToTable("Allocations", null, t =>
                         {
                             t.HasCheckConstraint("CK_Allocation_Montant", "\"Montant\" >= 0");
                         });
@@ -79,7 +79,7 @@ namespace kodekback.Migrations
                     b.HasIndex("UtilisateurId", "Annee", "Mois")
                         .IsUnique();
 
-                    b.ToTable("BudgetsMensuels", t =>
+                    b.ToTable("BudgetsMensuels", null, t =>
                         {
                             t.HasCheckConstraint("CK_BudgetMensuel_Mois", "\"Mois\" BETWEEN 1 AND 12");
                         });
@@ -116,7 +116,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("UtilisateurId");
 
-                    b.ToTable("Comptes");
+                    b.ToTable("Comptes", (string)null);
                 });
 
             modelBuilder.Entity("kodekback.Entities.Depense", b =>
@@ -145,7 +145,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeId");
 
-                    b.ToTable("Depenses", t =>
+                    b.ToTable("Depenses", null, t =>
                         {
                             t.HasCheckConstraint("CK_Depense_Montant", "\"Montant\" > 0");
                         });
@@ -180,7 +180,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeId");
 
-                    b.ToTable("Echeances", t =>
+                    b.ToTable("Echeances", null, t =>
                         {
                             t.HasCheckConstraint("CK_Echeance_JourDuMois", "\"JourDuMois\" BETWEEN 1 AND 31");
 
@@ -229,7 +229,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteId");
 
-                    b.ToTable("Enveloppes");
+                    b.ToTable("Enveloppes", (string)null);
                 });
 
             modelBuilder.Entity("kodekback.Entities.Revenu", b =>
@@ -258,7 +258,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteId");
 
-                    b.ToTable("Revenus", t =>
+                    b.ToTable("Revenus", null, t =>
                         {
                             t.HasCheckConstraint("CK_Revenu_Montant", "\"Montant\" > 0");
                         });
@@ -291,7 +291,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeSourceId");
 
-                    b.ToTable("Transferts", t =>
+                    b.ToTable("Transferts", null, t =>
                         {
                             t.HasCheckConstraint("CK_Transfert_Enveloppes", "\"EnveloppeSourceId\" <> \"EnveloppeDestinationId\"");
 
@@ -336,7 +336,7 @@ namespace kodekback.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Utilisateurs");
+                    b.ToTable("Utilisateurs", (string)null);
                 });
 
             modelBuilder.Entity("kodekback.Entities.Virement", b =>
@@ -366,7 +366,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteSourceId");
 
-                    b.ToTable("Virements", t =>
+                    b.ToTable("Virements", null, t =>
                         {
                             t.HasCheckConstraint("CK_Virement_Comptes", "\"CompteSourceId\" <> \"CompteDestinationId\"");
 
