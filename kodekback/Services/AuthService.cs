@@ -41,4 +41,26 @@ public class AuthService : IAuthService
         return new AuthReponseDto { Token = token, Prenom = utilisateur.Prenom };
 
     }
+
+    public async Task<AuthReponseDto> ConnexionAsync(ConnexionDto dto)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+
+        var utilisateur = await _context.Utilisateurs.FirstOrDefaultAsync(u => u.Email == email);
+
+        if (utilisateur is null)
+        {
+            throw new EmailOuMotDePasseInvalideException();
+        }
+
+        var resultat = _hasher.VerifyHashedPassword(utilisateur, utilisateur.MotDePasseHash, dto.MotDePasse);
+
+        if (resultat == PasswordVerificationResult.Failed)
+        {
+            throw new EmailOuMotDePasseInvalideException();
+        }
+
+        var token = _tokenService.GenererToken(utilisateur);
+        return new AuthReponseDto { Token = token, Prenom = utilisateur.Prenom };
+    }
 }

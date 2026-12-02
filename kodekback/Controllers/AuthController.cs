@@ -21,4 +21,11 @@ public class AuthController : ControllerBase
         var reponse = await _authService.InscrireAsync(dto);
         return Ok(reponse);
     }
+
+    [HttpPost("connexion")]
+    public async Task<IActionResult> Connexion(ConnexionDto dto)
+    {
+        var reponse = await _authService.ConnexionAsync(dto);
+        return Ok(reponse);
+    }
 }
