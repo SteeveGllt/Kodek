@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using kodekback.Entities;
 using kodekback.Services;
 using kodekback.Options;
+using kodekback.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddScoped<ITokenService, TokenService>();
 var app = builder.Build();
+
+app.UseMiddleware<ErreurMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
