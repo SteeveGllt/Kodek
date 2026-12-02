@@ -11,14 +11,16 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly IPasswordHasher<Utilisateur> _hasher;
+    private readonly ITokenService _tokenService;
 
-    public AuthService(AppDbContext context, IPasswordHasher<Utilisateur> hasher)
+    public AuthService(AppDbContext context, IPasswordHasher<Utilisateur> hasher, ITokenService tokenService)
     {
         _context = context;
         _hasher = hasher;
+        _tokenService = tokenService;
     }
 
-    public async Task InscrireAsync(InscriptionDto dto)
+    public async Task<AuthReponseDto> InscrireAsync(InscriptionDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         var prenom = dto.Prenom.Trim();
@@ -33,5 +35,10 @@ public class AuthService : IAuthService
 
         _context.Utilisateurs.Add(utilisateur);
         await _context.SaveChangesAsync();
+
+        var token = _tokenService.GenererToken(utilisateur);
+
+        return new AuthReponseDto { Token = token, Prenom = utilisateur.Prenom };
+
     }
 }

@@ -3,6 +3,7 @@ using kodekback.Data;
 using Microsoft.AspNetCore.Identity;
 using kodekback.Entities;
 using kodekback.Services;
+using kodekback.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
+builder.Services.AddScoped<ITokenService, TokenService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

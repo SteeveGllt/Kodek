@@ -4,5 +4,5 @@ namespace kodekback.Services;
 
 public interface IAuthService
 {
-    Task InscrireAsync(InscriptionDto dto);
+    Task<AuthReponseDto> InscrireAsync(InscriptionDto dto);
 }

@@ -18,7 +18,7 @@ public class AuthController : ControllerBase
     [HttpPost("inscription")]
     public async Task<IActionResult> Inscription(InscriptionDto dto)
     {
-        await _authService.InscrireAsync(dto);
-        return NoContent();
+        var reponse = await _authService.InscrireAsync(dto);
+        return Ok(reponse);
     }
 }
