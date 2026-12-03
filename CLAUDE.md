@@ -12,6 +12,7 @@ Je suis développeur junior : je connais les bases de C#, PHP/Symfony et Laravel
 - Classe tes retours : d'abord ce qui est faux ou dangereux, ensuite les bonnes pratiques, enfin le style.
 - Quand tu proposes une correction, montre seulement le morceau concerné, pas tout le fichier.
 - Ne lance pas de commit, de push ou de migration sans me demander.
+- À chaque grosse étape validée (une ligne de la roadmap cochée), mets à jour le document d'apprentissage [Apprendre le C# avec Envelo](https://claude.ai/artifact/QeKTcSTPwCjLvHQaLpyXfV) : phrases simples, compréhensibles par quelqu'un qui ne connaît rien au développement (l'idée avec une image du quotidien, comment on l'a fait, ce qu'il faut retenir), nouveaux pièges, glossaire et checklist.
 
 ## Stack
 - Appli mobile : Flutter (Dart), Material + thème perso (police Inter, `platform: TargetPlatform.iOS` pour un rendu identique partout). Pas de bibliothèque UI externe pour l'instant.
@@ -80,12 +81,14 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
 1. [x] Auth : DTOs inscription / connexion (avec validation), PasswordHasher, email en minuscules, TokenService (JWT, clé `Jwt:Cle` dans les User Secrets, `JwtOptions`), AuthService, AuthController (`inscription`, `connexion`, `moi`)
 2. [x] Socle : `AddJwtBearer` (`MapInboundClaims = false`), `[Authorize]`, `GetUtilisateurId` (claim `sub`), ErreurMiddleware (409, 401, 500 + log)
    - [ ] Plus tard : exception métier pour le 404, 409 sur `DbUpdateException` (index unique en cas de requêtes simultanées)
-3. [ ] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres)
+3. [x] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres) : CompteService (`TrouverCompteAsync`, `CalculerSoldeAsync`, `VersDto`), ComptesController (`[Authorize]` sur la classe, 201 `CreatedAtAction`, 204, `{id:int}`), `CompteIntrouvableException` → 404 (y compris pour le compte d'un autre utilisateur)
 4. [ ] CRUD Enveloppes (vérifier que le compte appartient à l'utilisateur)
 5. [ ] Budget mensuel + allocations
 6. [ ] Dépenses et revenus
 7. [ ] Échéances (création des Depense quand le prélèvement passe)
 8. [ ] Virements et transferts
+   - [ ] `SupprimerAsync` d'un compte : refuser (exception métier → 409) si le compte a des virements ou si ses enveloppes ont des transferts (FK en Restrict, sinon 500)
+   - [ ] Plus tard : `Archive` sur Compte pour les comptes fermés avec historique (filtré dans `ListerAsync`)
 9. [ ] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
 10. [ ] Refactoring Clean Architecture légère
 

@@ -26,6 +26,10 @@ public class ErreurMiddleware
         {
             await EcrireErreurAsync(httpContext, StatusCodes.Status401Unauthorized, ex.Message);
         }
+        catch (CompteIntrouvableException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Erreur non gérée");

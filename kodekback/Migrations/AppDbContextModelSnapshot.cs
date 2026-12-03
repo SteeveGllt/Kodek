@@ -47,7 +47,7 @@ namespace kodekback.Migrations
                     b.HasIndex("BudgetMensuelId", "EnveloppeId")
                         .IsUnique();
 
-                    b.ToTable("Allocations", null, t =>
+                    b.ToTable("Allocations", t =>
                         {
                             t.HasCheckConstraint("CK_Allocation_Montant", "\"Montant\" >= 0");
                         });
@@ -79,7 +79,7 @@ namespace kodekback.Migrations
                     b.HasIndex("UtilisateurId", "Annee", "Mois")
                         .IsUnique();
 
-                    b.ToTable("BudgetsMensuels", null, t =>
+                    b.ToTable("BudgetsMensuels", t =>
                         {
                             t.HasCheckConstraint("CK_BudgetMensuel_Mois", "\"Mois\" BETWEEN 1 AND 12");
                         });
@@ -99,7 +99,8 @@ namespace kodekback.Migrations
 
                     b.Property<string>("Nom")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<decimal>("SoldeInitial")
                         .HasPrecision(18, 2)
@@ -116,7 +117,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("UtilisateurId");
 
-                    b.ToTable("Comptes", (string)null);
+                    b.ToTable("Comptes");
                 });
 
             modelBuilder.Entity("kodekback.Entities.Depense", b =>
@@ -145,7 +146,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeId");
 
-                    b.ToTable("Depenses", null, t =>
+                    b.ToTable("Depenses", t =>
                         {
                             t.HasCheckConstraint("CK_Depense_Montant", "\"Montant\" > 0");
                         });
@@ -180,7 +181,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeId");
 
-                    b.ToTable("Echeances", null, t =>
+                    b.ToTable("Echeances", t =>
                         {
                             t.HasCheckConstraint("CK_Echeance_JourDuMois", "\"JourDuMois\" BETWEEN 1 AND 31");
 
@@ -229,7 +230,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteId");
 
-                    b.ToTable("Enveloppes", (string)null);
+                    b.ToTable("Enveloppes");
                 });
 
             modelBuilder.Entity("kodekback.Entities.Revenu", b =>
@@ -258,7 +259,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteId");
 
-                    b.ToTable("Revenus", null, t =>
+                    b.ToTable("Revenus", t =>
                         {
                             t.HasCheckConstraint("CK_Revenu_Montant", "\"Montant\" > 0");
                         });
@@ -291,7 +292,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("EnveloppeSourceId");
 
-                    b.ToTable("Transferts", null, t =>
+                    b.ToTable("Transferts", t =>
                         {
                             t.HasCheckConstraint("CK_Transfert_Enveloppes", "\"EnveloppeSourceId\" <> \"EnveloppeDestinationId\"");
 
@@ -329,14 +330,15 @@ namespace kodekback.Migrations
 
                     b.Property<string>("Prenom")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Utilisateurs", (string)null);
+                    b.ToTable("Utilisateurs");
                 });
 
             modelBuilder.Entity("kodekback.Entities.Virement", b =>
@@ -366,7 +368,7 @@ namespace kodekback.Migrations
 
                     b.HasIndex("CompteSourceId");
 
-                    b.ToTable("Virements", null, t =>
+                    b.ToTable("Virements", t =>
                         {
                             t.HasCheckConstraint("CK_Virement_Comptes", "\"CompteSourceId\" <> \"CompteDestinationId\"");
 
