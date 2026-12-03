@@ -70,15 +70,16 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
 - [x] 10 entités + enums, configurations EF (relations doubles, index uniques, contraintes CHECK), AppDbContext
 - [x] Migration `InitialMigration` appliquée
 - [x] `.gitignore`, bin/obj retirés du suivi, chaîne de connexion dans les User Secrets
+- [x] Migration vide `InitalCreate` supprimée
 
-**À nettoyer avant l'auth**
-- [ ] Migration vide `InitalCreate` (appliquée en base, non commitée) : l'annuler ou la garder
+**À nettoyer**
 - [ ] `appsettings.Development.json` : retirer la chaîne de connexion factice `"..."` (les User Secrets suffisent)
 - [ ] Fixer les versions des packages EF (`10.*` → version précise)
 
 **API**
-1. [ ] Auth : DTOs inscription / connexion, hash du mot de passe, email en minuscules, TokenService (JWT, clé dans les User Secrets), AuthService, AuthController
-2. [ ] Socle : `GetUtilisateurId`, `[Authorize]`, ErreurMiddleware (409 sur doublon, 404, 400)
+1. [x] Auth : DTOs inscription / connexion (avec validation), PasswordHasher, email en minuscules, TokenService (JWT, clé `Jwt:Cle` dans les User Secrets, `JwtOptions`), AuthService, AuthController (`inscription`, `connexion`, `moi`)
+2. [x] Socle : `AddJwtBearer` (`MapInboundClaims = false`), `[Authorize]`, `GetUtilisateurId` (claim `sub`), ErreurMiddleware (409, 401, 500 + log)
+   - [ ] Plus tard : exception métier pour le 404, 409 sur `DbUpdateException` (index unique en cas de requêtes simultanées)
 3. [ ] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres)
 4. [ ] CRUD Enveloppes (vérifier que le compte appartient à l'utilisateur)
 5. [ ] Budget mensuel + allocations

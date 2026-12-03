@@ -1,4 +1,5 @@
 using kodekback.Dtos.Auth;
+using kodekback.Extensions;
 using kodekback.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,6 @@ public class AuthController : ControllerBase
     [HttpGet("moi")]
     public IActionResult GetMoi()
     {
-        return Ok(User.Claims.Select(c => new { c.Type, c.Value }));
+        return Ok(new { id = User.GetUtilisateurId() });
     }
 }
