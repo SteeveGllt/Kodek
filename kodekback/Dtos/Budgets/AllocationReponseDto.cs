@@ -1,0 +1,10 @@
+namespace kodekback.Dtos.Budgets;
+
+public class AllocationReponseDto
+{
+    public required int EnveloppeId { get; set; }
+    public required string NomEnveloppe { get; set; }
+    public required string CouleurEnveloppe { get; set; }
+    public required string IconeEnveloppe { get; set; }
+    public required decimal Montant { get; set; }
+}

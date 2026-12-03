@@ -72,6 +72,7 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
 - [x] Migration `InitialMigration` appliquée
 - [x] `.gitignore`, bin/obj retirés du suivi, chaîne de connexion dans les User Secrets
 - [x] Migration vide `InitalCreate` supprimée
+- [x] Migrations `LimiteNomCompte` et `LimiteNomEtIconeEnveloppe` (Nom / Icone limités à 50 en base)
 
 **À nettoyer**
 - [ ] `appsettings.Development.json` : retirer la chaîne de connexion factice `"..."` (les User Secrets suffisent)
@@ -82,13 +83,25 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
 2. [x] Socle : `AddJwtBearer` (`MapInboundClaims = false`), `[Authorize]`, `GetUtilisateurId` (claim `sub`), ErreurMiddleware (409, 401, 500 + log)
    - [ ] Plus tard : exception métier pour le 404, 409 sur `DbUpdateException` (index unique en cas de requêtes simultanées)
 3. [x] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres) : CompteService (`TrouverCompteAsync`, `CalculerSoldeAsync`, `VersDto`), ComptesController (`[Authorize]` sur la classe, 201 `CreatedAtAction`, 204, `{id:int}`), `CompteIntrouvableException` → 404 (y compris pour le compte d'un autre utilisateur)
-4. [ ] CRUD Enveloppes (vérifier que le compte appartient à l'utilisateur)
-5. [ ] Budget mensuel + allocations
+4. [x] CRUD Enveloppes : EnveloppeService (`TrouverEnveloppeAsync` filtré via `e.Compte.UtilisateurId`, `VerifierCompteAsync` avec `AnyAsync` sur `dto.CompteId` en création **et** en modification, `VersDto`), liste triée par `Ordre`, `EnveloppeIntrouvableException` → 404 dans le middleware. Testé de bout en bout (36/36, isolation entre utilisateurs comprise)
+5. [ ] Budget mensuel + allocations (**en cours**)
+   - [x] DTOs dans `Dtos/Budgets/` : `BudgetCreationDto` (Mois 1-12, Annee 2026-2200, RevenuPrevu ≥ 0, tous `required`), `BudgetReponseDto` (Id, Annee, Mois, RevenuPrevu, `TotalAlloue`, `ResteAAllouer`, liste d'`AllocationReponseDto`), `AllocationReponseDto` (EnveloppeId, NomEnveloppe, CouleurEnveloppe, IconeEnveloppe, Montant)
+   - [ ] **Prochaine étape : `IBudgetService`**, puis BudgetService, BudgetsController
+   - Décisions prises :
+     - un seul `BudgetService` / `BudgetsController` pour budgets **et** allocations (fonctionnalité, pas table)
+     - budget trouvé par mois : `GET /api/budgets/{annee}/{mois}` (filtré sur l'utilisateur)
+     - création d'un mois = **pré-remplissage** d'une allocation par enveloppe non archivée, avec son `BudgetDefaut`
+     - allocation en « créer ou modifier » : `PUT /api/budgets/{budgetId}/allocations/{enveloppeId}` ; vérifier que le budget **et** l'enveloppe appartiennent à l'utilisateur
+     - budget déjà existant pour ce mois → exception métier → 409 (vérifier avant d'enregistrer, sinon l'index unique donne une 500)
+     - modification d'un budget = seulement `RevenuPrevu` (DTO séparé à faire)
+     - `TotalAlloue` = somme des allocations ; `ResteAAllouer` = RevenuPrevu − TotalAlloue (peut être négatif) ; calculés, jamais stockés ; aucune dépense dans le budget (c'est l'étape 9)
+     - allocations triées selon l'`Ordre` des enveloppes ; charger avec `Include()`
 6. [ ] Dépenses et revenus
 7. [ ] Échéances (création des Depense quand le prélèvement passe)
 8. [ ] Virements et transferts
    - [ ] `SupprimerAsync` d'un compte : refuser (exception métier → 409) si le compte a des virements ou si ses enveloppes ont des transferts (FK en Restrict, sinon 500)
    - [ ] Plus tard : `Archive` sur Compte pour les comptes fermés avec historique (filtré dans `ListerAsync`)
+   - [ ] Même problème pour `SupprimerAsync` d'une enveloppe : supprime en cascade dépenses / échéances / allocations, et 500 si elle a des transferts → proposer l'archivage (`Archivee` existe déjà, action `ArchiverAsync` à faire)
 9. [ ] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
 10. [ ] Refactoring Clean Architecture légère
 
