@@ -13,7 +13,7 @@ public static class ClaimsPrincipalExtensions
         {
             throw new InvalidOperationException("Claim 'sub' absent ou invalide. [Authorize] oublié sur le contrôleur ?");
         }
-        
+
         return id;
     }
 }

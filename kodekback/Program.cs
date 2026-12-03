@@ -48,6 +48,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICompteService, CompteService>();
+builder.Services.AddScoped<IEnveloppeService, EnveloppeService>();
+
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 

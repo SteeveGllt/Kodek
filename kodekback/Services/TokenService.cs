@@ -16,7 +16,7 @@ public class TokenService : ITokenService
     {
         _options = options.Value;
     }
-    
+
     public string GenererToken(Utilisateur utilisateur)
     {
         var cle = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Cle));
