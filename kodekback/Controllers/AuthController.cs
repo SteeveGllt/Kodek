@@ -1,5 +1,6 @@
 using kodekback.Dtos.Auth;
 using kodekback.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace kodekback.Controllers;
@@ -27,5 +28,12 @@ public class AuthController : ControllerBase
     {
         var reponse = await _authService.ConnexionAsync(dto);
         return Ok(reponse);
+    }
+
+    [Authorize]
+    [HttpGet("moi")]
+    public IActionResult GetMoi()
+    {
+        return Ok(User.Claims.Select(c => new { c.Type, c.Value }));
     }
 }
