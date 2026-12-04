@@ -34,6 +34,14 @@ public class ErreurMiddleware
         {
             await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
         }
+        catch (BudgetIntrouvableException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
+        }
+        catch (BudgetDejaExistantException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status409Conflict, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Erreur non gérée");
