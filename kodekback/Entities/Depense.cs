@@ -9,4 +9,7 @@ public class Depense
 
     public int EnveloppeId { get; set; }
     public Enveloppe? Enveloppe { get; set; }
+
+    public int? EcheanceId { get; set; }
+    public Echeance? Echeance { get; set; }
 }

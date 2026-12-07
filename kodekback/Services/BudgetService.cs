@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using kodekback.Data;
 using kodekback.Dtos.Budgets;
 using kodekback.Entities;
@@ -19,9 +18,9 @@ public class BudgetService : IBudgetService
     public async Task<BudgetReponseDto> ObtenirParMoisAsync(int annee, int mois, int utilisateurId)
     {
         var budget = await _context.BudgetsMensuels
-        .Include(b => b.Allocations)
-            .ThenInclude(a => a.Enveloppe)
-        .FirstOrDefaultAsync(b => b.Annee == annee && b.Mois == mois && b.UtilisateurId == utilisateurId);
+            .Include(b => b.Allocations)
+                .ThenInclude(a => a.Enveloppe)
+            .FirstOrDefaultAsync(b => b.Annee == annee && b.Mois == mois && b.UtilisateurId == utilisateurId);
 
         if (budget is null)
         {
@@ -31,12 +30,86 @@ public class BudgetService : IBudgetService
         return VersDto(budget);
     }
 
-    private async Task VerifierEnveloppeAsync(int enveloppeId, int utilisateurId)
+    public async Task<BudgetReponseDto> CreerAsync(BudgetCreationDto dto, int utilisateurId)
     {
-        if (!await _context.Enveloppes.AnyAsync(e => e.Id == enveloppeId && e.Compte!.UtilisateurId == utilisateurId))
+        if (await _context.BudgetsMensuels.AnyAsync(b => b.Mois == dto.Mois && b.Annee == dto.Annee && b.UtilisateurId == utilisateurId))
+        {
+            throw new BudgetDejaExistantException();
+        }
+
+        var enveloppes = await _context.Enveloppes
+            .Where(e => e.Compte!.UtilisateurId == utilisateurId && !e.Archivee)
+            .ToListAsync();
+
+        var budget = new BudgetMensuel
+        {
+            Mois = dto.Mois,
+            Annee = dto.Annee,
+            RevenuPrevu = dto.RevenuPrevu,
+            UtilisateurId = utilisateurId
+        };
+
+        foreach (var enveloppe in enveloppes)
+        {
+            budget.Allocations.Add(new Allocation
+            {
+                Enveloppe = enveloppe,
+                Montant = enveloppe.BudgetDefaut
+            });
+        }
+
+        _context.BudgetsMensuels.Add(budget);
+        await _context.SaveChangesAsync();
+
+        return VersDto(budget);
+    }
+
+    public async Task<BudgetReponseDto> ModifierAsync(int budgetId, BudgetModificationDto dto, int utilisateurId)
+    {
+        var budget = await TrouverBudgetAsync(budgetId, utilisateurId);
+
+        budget.RevenuPrevu = dto.RevenuPrevu;
+        await _context.SaveChangesAsync();
+
+        return VersDto(budget);
+    }
+
+    public async Task<BudgetReponseDto> DefinirAllocationAsync(int budgetId, int enveloppeId, AllocationRequeteDto dto, int utilisateurId)
+    {
+        var budget = await TrouverBudgetAsync(budgetId, utilisateurId);
+        var enveloppe = await TrouverEnveloppeAsync(enveloppeId, utilisateurId);
+
+        var allocation = budget.Allocations.FirstOrDefault(a => a.EnveloppeId == enveloppeId);
+
+        if (allocation is null)
+        {
+            budget.Allocations.Add(new Allocation
+            {
+                Enveloppe = enveloppe,
+                Montant = dto.Montant
+            });
+        }
+        else
+        {
+            allocation.Montant = dto.Montant;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return VersDto(budget);
+    }
+
+    private async Task<Enveloppe> TrouverEnveloppeAsync(int enveloppeId, int utilisateurId)
+    {
+        var enveloppe = await _context.Enveloppes
+            .FirstOrDefaultAsync(e => e.Id == enveloppeId && e.Compte!.UtilisateurId == utilisateurId);
+
+        if (enveloppe is null)
         {
             throw new EnveloppeIntrouvableException();
         }
+
+        return enveloppe;
     }
 
     private static BudgetReponseDto VersDto(BudgetMensuel budgetMensuel)

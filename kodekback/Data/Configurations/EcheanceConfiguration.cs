@@ -13,5 +13,6 @@ public class EcheanceConfiguration : IEntityTypeConfiguration<Echeance>
              t.HasCheckConstraint("CK_Echeance_JourDuMois", "\"JourDuMois\" BETWEEN 1 AND 31");
              t.HasCheckConstraint("CK_Echeance_Montant", "\"Montant\" > 0");
          });
+        builder.Property(e => e.Nom).HasMaxLength(50);
     }
 }

@@ -84,9 +84,11 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
    - [ ] Plus tard : exception métier pour le 404, 409 sur `DbUpdateException` (index unique en cas de requêtes simultanées)
 3. [x] CRUD Comptes (premier CRUD complet, sert de modèle pour les autres) : CompteService (`TrouverCompteAsync`, `CalculerSoldeAsync`, `VersDto`), ComptesController (`[Authorize]` sur la classe, 201 `CreatedAtAction`, 204, `{id:int}`), `CompteIntrouvableException` → 404 (y compris pour le compte d'un autre utilisateur)
 4. [x] CRUD Enveloppes : EnveloppeService (`TrouverEnveloppeAsync` filtré via `e.Compte.UtilisateurId`, `VerifierCompteAsync` avec `AnyAsync` sur `dto.CompteId` en création **et** en modification, `VersDto`), liste triée par `Ordre`, `EnveloppeIntrouvableException` → 404 dans le middleware. Testé de bout en bout (36/36, isolation entre utilisateurs comprise)
-5. [ ] Budget mensuel + allocations (**en cours**)
-   - [x] DTOs dans `Dtos/Budgets/` : `BudgetCreationDto` (Mois 1-12, Annee 2026-2200, RevenuPrevu ≥ 0, tous `required`), `BudgetReponseDto` (Id, Annee, Mois, RevenuPrevu, `TotalAlloue`, `ResteAAllouer`, liste d'`AllocationReponseDto`), `AllocationReponseDto` (EnveloppeId, NomEnveloppe, CouleurEnveloppe, IconeEnveloppe, Montant)
-   - [ ] **Prochaine étape : `IBudgetService`**, puis BudgetService, BudgetsController
+5. [x] Budget mensuel + allocations
+   - [x] DTOs dans `Dtos/Budgets/` : `BudgetCreationDto` (Mois 1-12, Annee 2026-2200, RevenuPrevu ≥ 0, tous `required`), `BudgetModificationDto` (RevenuPrevu), `AllocationRequeteDto` (Montant ≥ 0), `BudgetReponseDto` (Id, Annee, Mois, RevenuPrevu, `TotalAlloue`, `ResteAAllouer`, liste d'`AllocationReponseDto`), `AllocationReponseDto` (EnveloppeId, NomEnveloppe, CouleurEnveloppe, IconeEnveloppe, Montant)
+   - [x] BudgetService (`ObtenirParMoisAsync`, `CreerAsync`, `ModifierAsync`, `DefinirAllocationAsync`, `TrouverBudgetAsync` avec `Include`/`ThenInclude`, `TrouverEnveloppeAsync`, `VersDto` synchrone), `BudgetIntrouvableException` → 404, `BudgetDejaExistantException` → 409
+   - [x] BudgetsController (`[Authorize]`, 201 `CreatedAtAction` vers `ObtenirParMois` avec `annee`/`mois`, `PUT` pour modifier). Testé de bout en bout (32/32, isolation entre utilisateurs comprise)
+   - [ ] Plus tard : route `DELETE` d'un budget (deux budgets de test de janvier 2099 restent en base)
    - Décisions prises :
      - un seul `BudgetService` / `BudgetsController` pour budgets **et** allocations (fonctionnalité, pas table)
      - budget trouvé par mois : `GET /api/budgets/{annee}/{mois}` (filtré sur l'utilisateur)
@@ -96,7 +98,10 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
      - modification d'un budget = seulement `RevenuPrevu` (DTO séparé à faire)
      - `TotalAlloue` = somme des allocations ; `ResteAAllouer` = RevenuPrevu − TotalAlloue (peut être négatif) ; calculés, jamais stockés ; aucune dépense dans le budget (c'est l'étape 9)
      - allocations triées selon l'`Ordre` des enveloppes ; charger avec `Include()`
-6. [ ] Dépenses et revenus
+6. [x] Dépenses et revenus
+   - [x] Revenus : `RevenuRequeteDto` (Libelle 2-50, Montant ≥ 0,01 comme le CHECK > 0, Date, CompteId), RevenuService (`ListerAsync(annee, mois)` triée par date décroissante, `TrouverRevenuAsync` via `r.Compte.UtilisateurId`, `VerifierCompteAsync` en création **et** modification, `DateTime.SpecifyKind(..., Utc)`), RevenusController (`api/revenus/{annee}/{mois}`, `{id:int}`), `RevenuIntrouvableException` → 404. Testé de bout en bout (39/39)
+   - [x] Dépenses : `DepenseRequeteDto` (Montant ≥ 0,01, Date, `string? Note` max 100, EnveloppeId), DepenseService (filtre via `d.Enveloppe.Compte.UtilisateurId`, `VerifierEnveloppeAsync` en création **et** modification, `Note = dto.Note ?? string.Empty`), DepensesController, `DepenseIntrouvableException` → 404. Testé de bout en bout (41/41, solde du compte qui baisse compris)
+   - Décisions : un mois sans salaire = aucune ligne de revenu (pas de revenu à 0) ; liste par mois `GET /api/{revenus|depenses}/{annee}/{mois}`
 7. [ ] Échéances (création des Depense quand le prélèvement passe)
 8. [ ] Virements et transferts
    - [ ] `SupprimerAsync` d'un compte : refuser (exception métier → 409) si le compte a des virements ou si ses enveloppes ont des transferts (FK en Restrict, sinon 500)

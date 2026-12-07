@@ -10,4 +10,6 @@ public class Echeance
 
     public int EnveloppeId { get; set; }
     public Enveloppe? Enveloppe { get; set; }
+
+    public List<Depense> Depenses { get; set; } = [];
 }

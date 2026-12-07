@@ -131,6 +131,9 @@ namespace kodekback.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("EcheanceId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("EnveloppeId")
                         .HasColumnType("integer");
 
@@ -140,9 +143,12 @@ namespace kodekback.Migrations
 
                     b.Property<string>("Note")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("EcheanceId");
 
                     b.HasIndex("EnveloppeId");
 
@@ -175,7 +181,8 @@ namespace kodekback.Migrations
 
                     b.Property<string>("Nom")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
 
@@ -251,7 +258,8 @@ namespace kodekback.Migrations
 
                     b.Property<string>("Libelle")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<decimal>("Montant")
                         .HasPrecision(18, 2)
@@ -421,11 +429,18 @@ namespace kodekback.Migrations
 
             modelBuilder.Entity("kodekback.Entities.Depense", b =>
                 {
+                    b.HasOne("kodekback.Entities.Echeance", "Echeance")
+                        .WithMany("Depenses")
+                        .HasForeignKey("EcheanceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("kodekback.Entities.Enveloppe", "Enveloppe")
                         .WithMany("Depenses")
                         .HasForeignKey("EnveloppeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Echeance");
 
                     b.Navigation("Enveloppe");
                 });
@@ -515,6 +530,11 @@ namespace kodekback.Migrations
                     b.Navigation("VirementsEntrants");
 
                     b.Navigation("VirementsSortants");
+                });
+
+            modelBuilder.Entity("kodekback.Entities.Echeance", b =>
+                {
+                    b.Navigation("Depenses");
                 });
 
             modelBuilder.Entity("kodekback.Entities.Enveloppe", b =>

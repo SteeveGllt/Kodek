@@ -1,0 +1,55 @@
+using kodekback.Dtos.Revenus;
+using kodekback.Extensions;
+using kodekback.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace kodekback.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/[controller]")]
+public class RevenusController : ControllerBase
+{
+    private readonly IRevenuService _revenuService;
+
+    public RevenusController(IRevenuService revenuService)
+    {
+        _revenuService = revenuService;
+    }
+
+    [HttpGet("{annee:int}/{mois:int}")]
+    public async Task<IActionResult> Lister(int annee, int mois)
+    {
+        var reponse = await _revenuService.ListerAsync(annee, mois, User.GetUtilisateurId());
+        return Ok(reponse);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Obtenir(int id)
+    {
+        var reponse = await _revenuService.ObtenirAsync(id, User.GetUtilisateurId());
+        return Ok(reponse);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Creer(RevenuRequeteDto dto)
+    {
+        var reponse = await _revenuService.CreerAsync(dto, User.GetUtilisateurId());
+        return CreatedAtAction(nameof(Obtenir), new { id = reponse.Id }, reponse);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Modifier(int id, RevenuRequeteDto dto)
+    {
+        var reponse = await _revenuService.ModifierAsync(id, dto, User.GetUtilisateurId());
+        return Ok(reponse);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Supprimer(int id)
+    {
+        await _revenuService.SupprimerAsync(id, User.GetUtilisateurId());
+        return NoContent();
+    }
+}

@@ -42,6 +42,22 @@ public class ErreurMiddleware
         {
             await EcrireErreurAsync(httpContext, StatusCodes.Status409Conflict, ex.Message);
         }
+        catch (RevenuIntrouvableException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
+        }
+        catch (DepenseIntrouvableException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
+        }
+        catch (EcheanceIntrouvableException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status404NotFound, ex.Message);
+        }
+        catch (EcheanceDejaPreleveeException ex)
+        {
+            await EcrireErreurAsync(httpContext, StatusCodes.Status409Conflict, ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Erreur non gérée");

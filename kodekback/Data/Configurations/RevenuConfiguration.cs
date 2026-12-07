@@ -9,5 +9,6 @@ public class RevenuConfiguration : IEntityTypeConfiguration<Revenu>
     public void Configure(EntityTypeBuilder<Revenu> builder)
     {
         builder.ToTable(r => r.HasCheckConstraint("CK_Revenu_Montant", "\"Montant\" > 0"));
+        builder.Property(r => r.Libelle).HasMaxLength(50);
     }
 }
