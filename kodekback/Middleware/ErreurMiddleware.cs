@@ -1,4 +1,4 @@
-using kodekback.Exceptions;
+using kodekback.Domain.Exceptions;
 
 namespace kodekback.Middleware;
 

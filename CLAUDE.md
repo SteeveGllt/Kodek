@@ -20,8 +20,10 @@ Je suis développeur junior : je connais les bases de C#, PHP/Symfony et Laravel
 - Auth : comptes utilisateurs avec JWT.
 - Je travaille sur un PC Windows la journée et sur un Mac le soir (build iOS) ; synchro par Git/GitHub.
 
-## Architecture de l'API (version 1 : simple, en couches)
-Un seul projet `BudgetApi`. Un refactoring vers une Clean Architecture légère (Domain / Infrastructure / API, sans MediatR ni CQRS) est prévu une fois le CRUD terminé ; ne pas le faire avant.
+## Architecture de l'API
+**Depuis l'étape 10 : Clean Architecture légère en 4 projets** (sans MediatR ni CQRS ; détail à l'étape 10 de la roadmap) : `kodekback.Domain` (Entities, Calculs, Exceptions) ← `kodekback.Application` (Dtos, Services, `IAppDbContext`, `AddApplication()`) ← `kodekback.Infrastructure` (AppDbContext, Configurations, Migrations, TokenService, `AddInfrastructure()`) ← `kodekback` (Controllers, Middleware, Extensions, Program.cs). `kodekback.Tests` ne référence que Domain. Commandes EF : `--project kodekback.Infrastructure --startup-project kodekback`.
+
+Version 1 historique (un seul projet), gardée pour mémoire :
 
 ```
 BudgetApi/
@@ -126,7 +128,20 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
    - [ ] Plus tard : mois calculé en UTC (une dépense du 1er janvier à 00h30 heure française compte pour décembre)
    - [ ] Plus tard : `ListerAsync` des comptes fait 4 requêtes par compte (N+1) ; historique Cumulative entièrement rechargé (grouper par mois en SQL si lent)
    - [ ] Plus tard : budgets de test vides de décembre 2097 et janvier 2098 restent en base (pas de route `DELETE`)
-10. [ ] Refactoring Clean Architecture légère
+10. [x] Refactoring Clean Architecture légère
+   - Décision : **4 projets** (une couche Application en plus, car les services utilisent EF et renvoient des DTOs), toujours sans MediatR ni CQRS
+     - `kodekback.Domain` : Entities (+ Enums), Calculs, Exceptions ; ne dépend de rien
+     - `kodekback.Application` : Dtos, interfaces `I…Service`, services, `IAppDbContext` (les `DbSet`) ; dépend de Domain
+     - `kodekback.Infrastructure` : AppDbContext (implémente `IAppDbContext`), Configurations, Migrations, TokenService, JwtOptions ; dépend d'Application
+     - `kodekback` (API) : Controllers, Middleware, Extensions, Program.cs ; assemble tout
+     - `kodekback.Tests` ne référence plus que Domain
+   - [x] Domain : `git mv` de Entities, Calculs, Exceptions ; namespaces `kodekback.Domain.*` ; `kodekback.Tests` ne référence plus que Domain. Build, 19/19, modèle EF inchangé, scripts de bout en bout 181/181
+   - [x] Infrastructure (partie données) : `Data/` (AppDbContext, Configurations), `Migrations/`, `Options/JwtOptions` ; namespaces `kodekback.Infrastructure.*` ; paquet Npgsql déplacé dans Infrastructure (Design reste dans l'API). Commandes EF : `dotnet ef … --project kodekback.Infrastructure --startup-project kodekback`. Modèle inchangé, 4 migrations reconnues, 181/181
+   - [x] Application : `Dtos/` et `Services/` (interfaces + services) déplacés, namespaces `kodekback.Application.*` ; `Abstractions/IAppDbContext` (10 `DbSet` + `SaveChangesAsync`) implémenté par `AppDbContext` ; les services reçoivent `IAppDbContext` ; `Program.cs` : `AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>())` (même instance par requête). Paquets : EF Core + `Microsoft.Extensions.Identity.Core` 10.0.15 (PasswordHasher) dans Application
+   - [x] `TokenService` dans `kodekback.Infrastructure.Services` (paquet `Microsoft.IdentityModel.JsonWebTokens` 8.0.1) ; `ITokenService` reste dans Application. Build, 19/19, modèle inchangé, 181/181
+   - [x] API : Controllers, Middleware, Extensions, Program.cs restent dans `kodekback` ; `DependencyInjection.cs` dans Application (`AddApplication()` : services + PasswordHasher) et Infrastructure (`AddInfrastructure(configuration)` : DbContext, `IAppDbContext`, JwtOptions, TokenService) ; Program.cs ne garde que l'auth JWT, les contrôleurs et le pipeline. Build, 19/19, modèle inchangé, 181/181
+   - [ ] Plus tard : budgets de test vides créés pendant l'étape 10 (déc. 2095 / janv. 2096, déc. 2093 / janv. 2094, déc. 2091 / janv. 2092, déc. 2089 / janv. 2090)
+   - Ordre : Domain → Infrastructure → Application → API ; après chaque morceau : build, `dotnet test`, scripts de bout en bout, `dotnet ef migrations has-pending-model-changes`
 
 **Appli**
 11. [ ] Flutter : thème, connexion, écrans enveloppes / budget / dépenses

@@ -1,4 +1,4 @@
-using kodekback.Calculs;
+using kodekback.Domain.Calculs;
 
 namespace kodekback.Tests;
 

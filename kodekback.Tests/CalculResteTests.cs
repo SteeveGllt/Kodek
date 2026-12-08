@@ -1,5 +1,5 @@
-using kodekback.Calculs;
-using kodekback.Entities.Enums;
+using kodekback.Domain.Calculs;
+using kodekback.Domain.Entities.Enums;
 
 namespace kodekback.Tests;
 

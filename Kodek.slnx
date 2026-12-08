@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="kodekback.Application/kodekback.Application.csproj" />
+  <Project Path="kodekback.Domain/kodekback.Domain.csproj" />
+  <Project Path="kodekback.Infrastructure/kodekback.Infrastructure.csproj" />
   <Project Path="kodekback.Tests/kodekback.Tests.csproj" />
   <Project Path="kodekback/kodekback.csproj" />
 </Solution>

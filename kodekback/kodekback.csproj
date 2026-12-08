@@ -14,7 +14,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\kodekback.Domain\kodekback.Domain.csproj" />
+    <ProjectReference Include="..\kodekback.Infrastructure\kodekback.Infrastructure.csproj" />
+    <ProjectReference Include="..\kodekback.Application\kodekback.Application.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
-using kodekback.Dtos.Echeances;
+using kodekback.Application.Dtos.Echeances;
 using kodekback.Extensions;
-using kodekback.Services;
+using kodekback.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

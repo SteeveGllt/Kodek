@@ -1,9 +1,6 @@
-using Microsoft.EntityFrameworkCore;
-using kodekback.Data;
-using Microsoft.AspNetCore.Identity;
-using kodekback.Entities;
-using kodekback.Services;
-using kodekback.Options;
+using kodekback.Application;
+using kodekback.Infrastructure;
+using kodekback.Infrastructure.Options;
 using kodekback.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -38,23 +35,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddDbContext<AppDbContext>(options =>
-{
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
-builder.Services.AddScoped<IPasswordHasher<Utilisateur>, PasswordHasher<Utilisateur>>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<ICompteService, CompteService>();
-builder.Services.AddScoped<IEnveloppeService, EnveloppeService>();
-builder.Services.AddScoped<IBudgetService, BudgetService>();
-builder.Services.AddScoped<IRevenuService, RevenuService>();
-builder.Services.AddScoped<IDepenseService, DepenseService>();
-builder.Services.AddScoped<IEcheanceService, EcheanceService>();
-builder.Services.AddScoped<IVirementService, VirementService>();
-builder.Services.AddScoped<ITransfertService, TransfertService>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

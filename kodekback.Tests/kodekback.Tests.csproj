@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\kodekback\kodekback.csproj" />
+    <ProjectReference Include="..\kodekback.Domain\kodekback.Domain.csproj" />
   </ItemGroup>
 
 </Project>

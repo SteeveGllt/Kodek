@@ -1,6 +1,6 @@
-using kodekback.Dtos.Virements;
+using kodekback.Application.Dtos.Virements;
 using kodekback.Extensions;
-using kodekback.Services;
+using kodekback.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
