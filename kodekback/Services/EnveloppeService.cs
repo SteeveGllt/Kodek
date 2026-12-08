@@ -16,19 +16,14 @@ public class EnveloppeService : IEnveloppeService
         _context = context;
     }
 
-    public async Task<List<EnveloppeReponseDto>> ListerAsync(int utilisateurId)
+    public async Task<List<EnveloppeReponseDto>> ListerAsync(bool archivees, int utilisateurId)
     {
         var enveloppes = await _context.Enveloppes
-            .Where(e => e.Compte!.UtilisateurId == utilisateurId)
+            .Where(e => e.Compte!.UtilisateurId == utilisateurId && e.Archivee == archivees)
             .OrderBy(e => e.Ordre)
             .ToListAsync();
 
-        var resultat = new List<EnveloppeReponseDto>();
-        foreach (var enveloppe in enveloppes)
-        {
-            resultat.Add(VersDto(enveloppe));
-        }
-        return resultat;
+        return enveloppes.Select(VersDto).ToList();
     }
 
     public async Task<EnveloppeReponseDto> ObtenirAsync(int enveloppeId, int utilisateurId)
@@ -80,8 +75,38 @@ public class EnveloppeService : IEnveloppeService
     {
         var enveloppe = await TrouverEnveloppeAsync(enveloppeId, utilisateurId);
 
+        var aDesTransferts = await _context.Transferts
+            .AnyAsync(t => t.EnveloppeSourceId == enveloppeId || t.EnveloppeDestinationId == enveloppeId);
+
+        if (aDesTransferts)
+        {
+            throw new EnveloppeNonSupprimableException();
+        }
+
         _context.Enveloppes.Remove(enveloppe);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<EnveloppeReponseDto> ArchiverAsync(int enveloppeId, int utilisateurId)
+    {
+        var enveloppe = await TrouverEnveloppeAsync(enveloppeId, utilisateurId);
+
+        enveloppe.Archivee = true;
+
+        await _context.SaveChangesAsync();
+
+        return VersDto(enveloppe);
+    }
+
+    public async Task<EnveloppeReponseDto> DesarchiverAsync(int enveloppeId, int utilisateurId)
+    {
+        var enveloppe = await TrouverEnveloppeAsync(enveloppeId, utilisateurId);
+
+        enveloppe.Archivee = false;
+
+        await _context.SaveChangesAsync();
+
+        return VersDto(enveloppe);
     }
 
     private async Task VerifierCompteAsync(int compteId, int utilisateurId)

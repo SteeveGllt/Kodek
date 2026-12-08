@@ -52,6 +52,9 @@ builder.Services.AddScoped<IEnveloppeService, EnveloppeService>();
 builder.Services.AddScoped<IBudgetService, BudgetService>();
 builder.Services.AddScoped<IRevenuService, RevenuService>();
 builder.Services.AddScoped<IDepenseService, DepenseService>();
+builder.Services.AddScoped<IEcheanceService, EcheanceService>();
+builder.Services.AddScoped<IVirementService, VirementService>();
+builder.Services.AddScoped<ITransfertService, TransfertService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

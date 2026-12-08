@@ -76,6 +76,17 @@ public class CompteService : ICompteService
     {
         var compte = await TrouverCompteAsync(compteId, utilisateurId);
 
+        var aDesVirements = await _context.Virements
+            .AnyAsync(v => v.CompteSourceId == compteId || v.CompteDestinationId == compteId);
+
+        var aDesTransferts = await _context.Transferts
+            .AnyAsync(t => t.EnveloppeSource!.CompteId == compteId || t.EnveloppeDestination!.CompteId == compteId);
+
+        if (aDesVirements || aDesTransferts)
+        {
+            throw new CompteNonSupprimableException();
+        }
+
         _context.Comptes.Remove(compte);
         await _context.SaveChangesAsync();
     }

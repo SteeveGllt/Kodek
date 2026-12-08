@@ -19,9 +19,9 @@ public class EnveloppesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Lister()
+    public async Task<IActionResult> Lister([FromQuery] bool archivees = false)
     {
-        var reponse = await _enveloppeService.ListerAsync(User.GetUtilisateurId());
+        var reponse = await _enveloppeService.ListerAsync(archivees, User.GetUtilisateurId());
         return Ok(reponse);
     }
 
@@ -51,5 +51,19 @@ public class EnveloppesController : ControllerBase
     {
         await _enveloppeService.SupprimerAsync(id, User.GetUtilisateurId());
         return NoContent();
+    }
+
+    [HttpPut("{id:int}/archivage")]
+    public async Task<IActionResult> Archiver(int id)
+    {
+        var reponse = await _enveloppeService.ArchiverAsync(id, User.GetUtilisateurId());
+        return Ok(reponse);
+    }
+
+    [HttpPut("{id:int}/desarchivage")]
+    public async Task<IActionResult> Desarchiver(int id)
+    {
+        var reponse = await _enveloppeService.DesarchiverAsync(id, User.GetUtilisateurId());
+        return Ok(reponse);
     }
 }

@@ -73,6 +73,7 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
 - [x] `.gitignore`, bin/obj retirés du suivi, chaîne de connexion dans les User Secrets
 - [x] Migration vide `InitalCreate` supprimée
 - [x] Migrations `LimiteNomCompte` et `LimiteNomEtIconeEnveloppe` (Nom / Icone limités à 50 en base)
+- [x] Migration `LienDepenseEcheance` (`Depense.EcheanceId` facultatif en `SetNull`, `Echeance.Nom` limité à 50)
 
 **À nettoyer**
 - [ ] `appsettings.Development.json` : retirer la chaîne de connexion factice `"..."` (les User Secrets suffisent)
@@ -88,7 +89,7 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
    - [x] DTOs dans `Dtos/Budgets/` : `BudgetCreationDto` (Mois 1-12, Annee 2026-2200, RevenuPrevu ≥ 0, tous `required`), `BudgetModificationDto` (RevenuPrevu), `AllocationRequeteDto` (Montant ≥ 0), `BudgetReponseDto` (Id, Annee, Mois, RevenuPrevu, `TotalAlloue`, `ResteAAllouer`, liste d'`AllocationReponseDto`), `AllocationReponseDto` (EnveloppeId, NomEnveloppe, CouleurEnveloppe, IconeEnveloppe, Montant)
    - [x] BudgetService (`ObtenirParMoisAsync`, `CreerAsync`, `ModifierAsync`, `DefinirAllocationAsync`, `TrouverBudgetAsync` avec `Include`/`ThenInclude`, `TrouverEnveloppeAsync`, `VersDto` synchrone), `BudgetIntrouvableException` → 404, `BudgetDejaExistantException` → 409
    - [x] BudgetsController (`[Authorize]`, 201 `CreatedAtAction` vers `ObtenirParMois` avec `annee`/`mois`, `PUT` pour modifier). Testé de bout en bout (32/32, isolation entre utilisateurs comprise)
-   - [ ] Plus tard : route `DELETE` d'un budget (deux budgets de test de janvier 2099 restent en base)
+   - [ ] Plus tard : route `DELETE` d'un budget (budgets de test de janvier et juin 2099 restent en base)
    - Décisions prises :
      - un seul `BudgetService` / `BudgetsController` pour budgets **et** allocations (fonctionnalité, pas table)
      - budget trouvé par mois : `GET /api/budgets/{annee}/{mois}` (filtré sur l'utilisateur)
@@ -102,11 +103,22 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
    - [x] Revenus : `RevenuRequeteDto` (Libelle 2-50, Montant ≥ 0,01 comme le CHECK > 0, Date, CompteId), RevenuService (`ListerAsync(annee, mois)` triée par date décroissante, `TrouverRevenuAsync` via `r.Compte.UtilisateurId`, `VerifierCompteAsync` en création **et** modification, `DateTime.SpecifyKind(..., Utc)`), RevenusController (`api/revenus/{annee}/{mois}`, `{id:int}`), `RevenuIntrouvableException` → 404. Testé de bout en bout (39/39)
    - [x] Dépenses : `DepenseRequeteDto` (Montant ≥ 0,01, Date, `string? Note` max 100, EnveloppeId), DepenseService (filtre via `d.Enveloppe.Compte.UtilisateurId`, `VerifierEnveloppeAsync` en création **et** modification, `Note = dto.Note ?? string.Empty`), DepensesController, `DepenseIntrouvableException` → 404. Testé de bout en bout (41/41, solde du compte qui baisse compris)
    - Décisions : un mois sans salaire = aucune ligne de revenu (pas de revenu à 0) ; liste par mois `GET /api/{revenus|depenses}/{annee}/{mois}`
-7. [ ] Échéances (création des Depense quand le prélèvement passe)
-8. [ ] Virements et transferts
-   - [ ] `SupprimerAsync` d'un compte : refuser (exception métier → 409) si le compte a des virements ou si ses enveloppes ont des transferts (FK en Restrict, sinon 500)
+7. [x] Échéances (création des Depense quand le prélèvement passe)
+   - [x] DTOs dans `Dtos/Echeances/` : `EcheanceRequeteDto` (Nom 2-50, Montant ≥ 0,01, JourDuMois 1-31, `Active` required, EnveloppeId), `EcheanceReponseDto`, `PrelevementRequeteDto` (Date)
+   - [x] `Depense.EcheanceId` (`int?`, FK en `SetNull` : supprimer une échéance garde les dépenses déjà prélevées) + `Echeance.Nom` limité à 50 → migration `LienDepenseEcheance` appliquée
+   - [x] EcheanceService (`ListerAsync` triée par `JourDuMois`, `TrouverEcheanceAsync` via `e.Enveloppe.Compte.UtilisateurId`, `VerifierEnveloppeAsync` en création **et** modification, `PreleverAsync` : propriétaire d'abord, date en UTC, `VerifierPasDejaPreleveeAsync` sur les dépenses du même mois avec cet `EcheanceId`, dépense créée avec `EcheanceId`), `EcheanceIntrouvableException` → 404, `EcheanceDejaPreleveeException` → 409
+   - [x] EcheancesController (`POST /api/echeances/{id}/prelevement` → 201 `CreatedAtAction` vers `DepensesController.Obtenir`). Testé de bout en bout (54/54, isolation et doublon compris)
+   - [ ] Plus tard : décider si on refuse de prélever une échéance désactivée (`Active = false`)
+8. [x] Virements et transferts
+   - [x] DTOs `Dtos/Virements/` et `Dtos/Transferts/` (Montant ≥ 0,01, Date, source, destination) ; `IValidatableObject` refuse source = destination → 400 avant le CHECK en base
+   - [x] VirementService / TransfertService : deux vérifications de propriétaire (source **et** destination) en création et modification, filtre sur la source, `SpecifyKind` UTC, liste par mois ; `VirementIntrouvableException` / `TransfertIntrouvableException` → 404
+   - [x] Transfert seulement entre enveloppes du **même compte** (`TrouverEnveloppeAsync` x2, comparaison des `CompteId`) → `TransfertEntreComptesException` → 400. Entre deux comptes : un virement, puis un transfert sur chaque compte
+   - [x] `SupprimerAsync` d'un compte : 409 (`CompteNonSupprimableException`) s'il a des virements (source **ou** destination) ou des transferts sur ses enveloppes
+   - [x] `SupprimerAsync` d'une enveloppe : 409 (`EnveloppeNonSupprimableException`) si elle a des transferts ; `ArchiverAsync` / `DesarchiverAsync` (`PUT /api/enveloppes/{id}/archivage|desarchivage`), `GET /api/enveloppes?archivees=true` (archivées cachées par défaut)
+   - [x] VirementsController / TransfertsController. Testé de bout en bout (69/69 : virements, transferts, suppressions protégées, archivage)
    - [ ] Plus tard : `Archive` sur Compte pour les comptes fermés avec historique (filtré dans `ListerAsync`)
-   - [ ] Même problème pour `SupprimerAsync` d'une enveloppe : supprime en cascade dépenses / échéances / allocations, et 500 si elle a des transferts → proposer l'archivage (`Archivee` existe déjà, action `ArchiverAsync` à faire)
+   - [ ] Plus tard : décider si on refuse dépenses / échéances / transferts sur une enveloppe archivée
+   - [ ] Plus tard : supprimer une enveloppe sans transfert efface en cascade ses dépenses / échéances / allocations (proposer l'archivage côté appli)
 9. [ ] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
 10. [ ] Refactoring Clean Architecture légère
 
