@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="kodekback.Tests/kodekback.Tests.csproj" />
+  <Project Path="kodekback/kodekback.csproj" />
+</Solution>

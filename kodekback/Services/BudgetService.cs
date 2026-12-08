@@ -1,3 +1,4 @@
+using kodekback.Calculs;
 using kodekback.Data;
 using kodekback.Dtos.Budgets;
 using kodekback.Entities;
@@ -27,7 +28,7 @@ public class BudgetService : IBudgetService
             throw new BudgetIntrouvableException();
         }
 
-        return VersDto(budget);
+        return await VersDtoAsync(budget);
     }
 
     public async Task<BudgetReponseDto> CreerAsync(BudgetCreationDto dto, int utilisateurId)
@@ -61,7 +62,7 @@ public class BudgetService : IBudgetService
         _context.BudgetsMensuels.Add(budget);
         await _context.SaveChangesAsync();
 
-        return VersDto(budget);
+        return await VersDtoAsync(budget);
     }
 
     public async Task<BudgetReponseDto> ModifierAsync(int budgetId, BudgetModificationDto dto, int utilisateurId)
@@ -71,7 +72,7 @@ public class BudgetService : IBudgetService
         budget.RevenuPrevu = dto.RevenuPrevu;
         await _context.SaveChangesAsync();
 
-        return VersDto(budget);
+        return await VersDtoAsync(budget);
     }
 
     public async Task<BudgetReponseDto> DefinirAllocationAsync(int budgetId, int enveloppeId, AllocationRequeteDto dto, int utilisateurId)
@@ -96,7 +97,7 @@ public class BudgetService : IBudgetService
 
         await _context.SaveChangesAsync();
 
-        return VersDto(budget);
+        return await VersDtoAsync(budget);
     }
 
     private async Task<Enveloppe> TrouverEnveloppeAsync(int enveloppeId, int utilisateurId)
@@ -112,20 +113,29 @@ public class BudgetService : IBudgetService
         return enveloppe;
     }
 
-    private static BudgetReponseDto VersDto(BudgetMensuel budgetMensuel)
+    private static BudgetReponseDto VersDto(BudgetMensuel budgetMensuel, Dictionary<int, List<MouvementMensuel>> mouvements)
     {
         var totalAlloue = budgetMensuel.Allocations.Sum(a => a.Montant);
         var resteAAllouer = budgetMensuel.RevenuPrevu - totalAlloue;
 
         var allocations = budgetMensuel.Allocations
             .OrderBy(a => a.Enveloppe!.Ordre)
-            .Select(a => new AllocationReponseDto
+            .Select(a =>
             {
-                EnveloppeId = a.EnveloppeId,
-                NomEnveloppe = a.Enveloppe!.Nom,
-                CouleurEnveloppe = a.Enveloppe!.Couleur,
-                IconeEnveloppe = a.Enveloppe!.Icone,
-                Montant = a.Montant
+                var mouvementsEnveloppe = mouvements[a.EnveloppeId];
+
+                return new AllocationReponseDto
+                {
+                    EnveloppeId = a.EnveloppeId,
+                    NomEnveloppe = a.Enveloppe!.Nom,
+                    CouleurEnveloppe = a.Enveloppe.Couleur,
+                    IconeEnveloppe = a.Enveloppe.Icone,
+                    Montant = a.Montant,
+                    Depense = mouvementsEnveloppe
+                        .Where(m => m.Annee == budgetMensuel.Annee && m.Mois == budgetMensuel.Mois)
+                        .Sum(m => m.Depenses),
+                    Reste = CalculReste.Calculer(a.Enveloppe.TypeEnveloppe, mouvementsEnveloppe, budgetMensuel.Annee, budgetMensuel.Mois)
+                };
             })
             .ToList();
 
@@ -141,6 +151,14 @@ public class BudgetService : IBudgetService
         };
     }
 
+    private async Task<BudgetReponseDto> VersDtoAsync(BudgetMensuel budget)
+    {
+        var enveloppeIds = budget.Allocations.Select(a => a.EnveloppeId).ToList();
+        var mouvements = await ChargerMouvementsAsync(enveloppeIds, budget.Annee, budget.Mois);
+
+        return VersDto(budget, mouvements);
+    }
+
     private async Task<BudgetMensuel> TrouverBudgetAsync(int budgetId, int utilisateurId)
     {
         var budget = await _context.BudgetsMensuels
@@ -154,5 +172,58 @@ public class BudgetService : IBudgetService
         }
 
         return budget;
+    }
+
+    private async Task<Dictionary<int, List<MouvementMensuel>>> ChargerMouvementsAsync(List<int> enveloppeIds, int annee, int mois)
+    {
+        var debutMoisSuivant = new DateTime(annee, mois, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(1);
+        var mouvements = enveloppeIds.ToDictionary(id => id, id => new List<MouvementMensuel>());
+
+        // 1. Allocations des budgets jusqu'au mois demandé
+        var allocations = await _context.Allocations
+            .Include(a => a.BudgetMensuel)
+            .AsNoTracking()
+            .Where(a => enveloppeIds.Contains(a.EnveloppeId)
+                && (a.BudgetMensuel!.Annee < annee
+                    || (a.BudgetMensuel.Annee == annee && a.BudgetMensuel.Mois <= mois)))
+            .ToListAsync();
+
+        foreach (var a in allocations)
+        {
+            mouvements[a.EnveloppeId].Add(new MouvementMensuel(a.BudgetMensuel!.Annee, a.BudgetMensuel.Mois, a.Montant, 0m, 0m, 0m));
+        }
+
+        // 2. Dépenses jusqu'à la fin du mois demandé
+        var depenses = await _context.Depenses
+            .AsNoTracking()
+            .Where(d => enveloppeIds.Contains(d.EnveloppeId) && d.Date < debutMoisSuivant)
+            .ToListAsync();
+
+        foreach (var d in depenses)
+        {
+            mouvements[d.EnveloppeId].Add(new MouvementMensuel(d.Date.Year, d.Date.Month, 0m, 0m, 0m, d.Montant));
+        }
+
+        // 3. Transferts : une seule requête, deux mouvements par transfert
+        var transferts = await _context.Transferts
+            .AsNoTracking()
+            .Where(t => (enveloppeIds.Contains(t.EnveloppeSourceId) || enveloppeIds.Contains(t.EnveloppeDestinationId))
+                && t.Date < debutMoisSuivant)
+            .ToListAsync();
+
+        foreach (var t in transferts)
+        {
+            if (mouvements.TryGetValue(t.EnveloppeDestinationId, out var entrants))
+            {
+             entrants.Add(new MouvementMensuel(t.Date.Year, t.Date.Month, 0m, t.Montant, 0m, 0m));
+            }
+
+            if (mouvements.TryGetValue(t.EnveloppeSourceId, out var sortants))
+            {
+                sortants.Add(new MouvementMensuel(t.Date.Year, t.Date.Month, 0m, 0m, t.Montant, 0m));
+            }
+        }
+
+        return mouvements;
     }
 }

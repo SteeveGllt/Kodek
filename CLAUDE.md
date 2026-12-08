@@ -119,7 +119,13 @@ Sur le Mac : il faudra un PostgreSQL local et refaire les User Secrets (ils ne s
    - [ ] Plus tard : `Archive` sur Compte pour les comptes fermés avec historique (filtré dans `ListerAsync`)
    - [ ] Plus tard : décider si on refuse dépenses / échéances / transferts sur une enveloppe archivée
    - [ ] Plus tard : supprimer une enveloppe sans transfert efface en cascade ses dépenses / échéances / allocations (proposer l'archivage côté appli)
-9. [ ] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
+9. [x] Calculs : reste des enveloppes (Mensuelle / Cumulative), solde des comptes + tests unitaires
+   - [x] Dossier `Calculs/` : calculateurs **purs** (`static`, sans base ni `async`) : `CalculReste.Calculer(type, mouvements, annee, mois)` (`switch` sur `TypeEnveloppe`, comparaison année puis mois) avec le record `MouvementMensuel(Annee, Mois, Alloue, TransfertsEntrants, TransfertsSortants, Depenses)` ; `CalculSolde.Calculer(...)` appelé avec des arguments nommés
+   - [x] Projet `kodekback.Tests` (xUnit, référence `kodekback`) + solution `Kodek.slnx` ; `CalculResteTests` (10) et `CalculSoldeTests` (9) → `dotnet test Kodek.slnx` : 19/19
+   - [x] Branchement dans BudgetService : `AllocationReponseDto` gagne `Depense` (dépenses du mois) et `Reste` ; `ChargerMouvementsAsync` = 3 requêtes `AsNoTracking` pour toutes les enveloppes (allocations, dépenses, transferts via `TryGetValue`), jamais une par enveloppe ; `VersDtoAsync` appelé **après** `SaveChangesAsync` dans les 4 méthodes. Testé de bout en bout (17/17 : changement d'année, transfert vers une enveloppe hors budget, isolation)
+   - [ ] Plus tard : mois calculé en UTC (une dépense du 1er janvier à 00h30 heure française compte pour décembre)
+   - [ ] Plus tard : `ListerAsync` des comptes fait 4 requêtes par compte (N+1) ; historique Cumulative entièrement rechargé (grouper par mois en SQL si lent)
+   - [ ] Plus tard : budgets de test vides de décembre 2097 et janvier 2098 restent en base (pas de route `DELETE`)
 10. [ ] Refactoring Clean Architecture légère
 
 **Appli**

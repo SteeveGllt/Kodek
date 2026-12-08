@@ -1,3 +1,4 @@
+using kodekback.Calculs;
 using kodekback.Data;
 using kodekback.Dtos.Comptes;
 using kodekback.Entities;
@@ -109,7 +110,12 @@ public class CompteService : ICompteService
             .Where(d => d.Enveloppe!.CompteId == compte.Id)
             .SumAsync(d => d.Montant);
 
-        return compte.SoldeInitial + revenus - depenses + virementsEntrants - virementsSortants;
+        return CalculSolde.Calculer(
+            soldeInitial: compte.SoldeInitial,
+            revenus: revenus,
+            depenses: depenses,
+            virementsEntrants: virementsEntrants,
+            virementsSortants: virementsSortants);
     }
 
     private static CompteReponseDto VersDto(Compte compte, decimal solde)
